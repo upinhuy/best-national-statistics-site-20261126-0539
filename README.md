@@ -26,8 +26,9 @@ jaringan: semua berkas, data, dan grafik tersimpan di `app/` sendiri.
 - `app/style.css` — seluruh tampilan (teal + amber, tipografi sistem)
 - `app/data.js` — semua angka (BPS 2015–2025, SSGI Kemenkes), berlabel sumber + tahun
 - `app/charts.js` — grafik SVG murni: garis, batang, donat, piramida
-- `app/views.js` — render tiap halaman (beranda, penduduk, ekonomi, ketenagakerjaan, kesejahteraan, pendidikan & kesehatan, provinsi, publikasi, metodologi)
-- `app/main.js` — routing hash + semua kontrol (pemilih tahun, toggle grafik, tab, cari & urut tabel, unduh CSV, menu mobile)
+- `app/views.js` — render tiap halaman (beranda, penduduk, ekonomi, ketenagakerjaan, kesejahteraan, pendidikan & kesehatan, provinsi, bandingkan, publikasi, metodologi)
+- `app/compare.js` — alat banding dua provinsi: tabel, batang berpasangan, ringkasan pemenang, unduh CSV
+- `app/main.js` — routing hash + semua kontrol (pemilih tahun, toggle grafik, tab, cari & urut tabel, unduh CSV, menu mobile, pemilih banding)
 - `main.ts` — program hand-in (Node 22, stdlib): menyalin `app/` + `screenshots/` ke output dan menulis `dossier.json`
 - `vendor/makefun-frontend.ts` — pustaka dossier dari kit, tanpa diubah
 

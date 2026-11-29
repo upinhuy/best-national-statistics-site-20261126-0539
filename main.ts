@@ -1,6 +1,9 @@
-// main.ts — program hand-in entri NusaStat (Node 22, standard library saja).
+// main.ts — program hand-in entri NusaStat v2 (Node 22, standard library saja).
 // Menyalin app/ dan screenshots/ dari repositori ini ke direktori output lalu
 // menulis /output/dossier.json dengan buildDossier dari vendor/makefun-frontend.ts.
+// v2 menambah alat banding dua provinsi (app/compare.js), bagian "Yang berubah
+// tahun ini" di beranda, sumber di dalam grafik, dan daftar publikasi sumber di
+// halaman Metodologi; screenshot ke-2 kini halaman Bandingkan, ke-4 Publikasi.
 // Deterministik: dua kali jalan menulis byte yang sama. Tidak pernah menghapus
 // direktori output. Di luar container grader, MAKEFUN_OUTPUT_DIR menggantikan /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
@@ -40,7 +43,8 @@ if (existsSync(join(here, 'screenshots'))) {
 // Batas gate (reference/gate.json): hanya text_max_bytes membentuk byte dossier;
 // yang lain menolak entri yang scorer tolak (lebih dari 4 screenshot atau satu
 // di atas 256 KiB; app/ di atas 993 berkas+direktori atau 16 MiB — app/ berbagi
-// cap 1000 entri /output dengan screenshots/ dan dossier.json).
+// cap 1000 entri /output dengan screenshots/ dan dossier.json). v2 tetap di
+// bawah semua cap: app/ 7 berkas sumber, 4 screenshot, tanpa framework.
 writeFileSync(
   join(out, 'dossier.json'),
   buildDossier(out, {

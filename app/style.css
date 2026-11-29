@@ -37,7 +37,7 @@ a { color: var(--teal); }
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
 }
 .header-dalam {
-  max-width: 1080px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 16px;
   display: flex;
@@ -141,7 +141,7 @@ h3 { font-size: 17px; margin: 18px 0 6px; }
 /* ---------- grafik ---------- */
 .chart-svg { width: 100%; height: auto; display: block; }
 .chart-grid { stroke: #e6ecea; stroke-width: 1; }
-.chart-label { fill: var(--abu); font-size: 11.5px; font-family: inherit; }
+.chart-label { fill: var(--abu); font-size: 12px; font-family: inherit; }
 .chart-label-kategori { fill: var(--tinta); font-size: 12.5px; font-family: inherit; }
 .chart-nilai { fill: var(--tinta); font-size: 12px; font-weight: 700; font-family: inherit; }
 .chart-nilai-kecil { fill: var(--abu); font-size: 11px; font-family: inherit; }
@@ -167,6 +167,24 @@ table.tabel { width: 100%; border-collapse: collapse; font-size: 14px; min-width
 .baris-alat { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
 .input-cari { min-width: 220px; flex: 1; max-width: 360px; }
 .hasil-cari { font-size: 13.5px; color: var(--abu); }
+
+/* ---------- banding dua provinsi ---------- */
+.baris-banding {
+  display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin: 6px 0 16px;
+}
+.pilih-banding { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; flex: 1; min-width: 200px; }
+.banding-ringkasan { font-size: 16px; margin: 4px 0 10px; }
+.banding-tabel td.menang { background: var(--teal-muda); font-weight: 800; color: var(--teal-gelap); }
+.banding-grafik { margin-top: 6px; }
+.banding-batang { margin-bottom: 14px; }
+.banding-label { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+.banding-baris { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.banding-nama { flex: 0 0 150px; font-size: 13px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.banding-rel { flex: 1; background: #eef2f0; border-radius: 6px; height: 18px; overflow: hidden; }
+.banding-isi { display: block; height: 100%; border-radius: 6px; }
+.banding-isi.banding-a { background: var(--teal); }
+.banding-isi.banding-b { background: var(--amber); }
+.banding-nilai { flex: 0 0 64px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* ---------- daftar & lain-lain ---------- */
 .daftar-rilis { list-style: none; margin: 0; padding: 0; }
@@ -194,6 +212,8 @@ table.tabel { width: 100%; border-collapse: collapse; font-size: 14px; min-width
   .grid-dua, .grid-dua-lebar { grid-template-columns: 1fr; }
   .hero h1 { font-size: 24px; }
   .hero { padding: 22px 18px; }
+  .banding-nama { flex-basis: 96px; font-size: 12px; }
+  .banding-nilai { flex-basis: 52px; font-size: 12px; }
   .tombol-menu { display: block; }
   .nav {
     display: none; position: absolute; top: 60px; left: 0; right: 0;

@@ -9,6 +9,8 @@ const NUSASTAT_STATE = {
   tabKesejahteraan: 'kemiskinan',
   cariProvinsi: '',
   sortProvinsi: { kolom: 'penduduk', arah: -1 },
+  bandingA: 'DKI Jakarta',
+  bandingB: 'Papua Pegunungan',
 };
 
 /* ---- util ---- */
@@ -99,6 +101,59 @@ function nusastatUnduhCsv(id, namaFile) {
   return baris.length - 1;
 }
 
+/* ---- yang berubah tahun ini: perbandingan 2023 ke 2024 ---- */
+function viewPerubahanTahunIni() {
+  const baris = [
+    { seri: 'pendudukJuta', label: 'Jumlah penduduk', satuan: 'juta jiwa', desimal: 1, tafsir: 'bertambah' },
+    { seri: 'pertumbuhanPdbPersen', label: 'Pertumbuhan PDB', satuan: '%', desimal: 2, tafsir: 'ekonomi tumbuh' },
+    { seri: 'inflasiPersen', label: 'Inflasi (Des, y-on-y)', satuan: '%', desimal: 2, tafsir: 'harga melandai' },
+    { seri: 'tptPersen', label: 'Pengangguran terbuka (TPT)', satuan: '%', desimal: 2, tafsir: 'pengangguran turun' },
+    { seri: 'kemiskinanPersen', label: 'Penduduk miskin', satuan: '%', desimal: 2, tafsir: 'kemiskinan turun' },
+    { seri: 'ipm', label: 'Indeks Pembangunan Manusia', satuan: '', desimal: 2, tafsir: 'pembangunan manusia naik' },
+  ];
+  let html = '<div class="kartu"><h3>Yang berubah tahun ini: 2023 ke 2024</h3>' +
+    '<p class="subjudul">Enam angka utama, dibandingkan dengan tahun sebelumnya. ' +
+    'Tanda panah menunjukkan arah perubahannya; kolom terakhir menjelaskan artinya.</p>' +
+    '<div class="tabel-bungkus"><table class="tabel"><thead><tr>' +
+    '<th>Indikator</th><th class="angka">2023</th><th class="angka">2024</th>' +
+    '<th class="angka">Perubahan</th><th>Artinya</th><th>Sumber</th></tr></thead><tbody>';
+  baris.forEach(function (r) {
+    const lama = nusastatNilaiPadaTahun(r.seri, 2023);
+    const baru = nusastatNilaiPadaTahun(r.seri, 2024);
+    const d = baru - lama;
+    const naik = d > 0;
+    const tanda = naik ? '+' : '';
+    const panah = naik ? ' ▲' : ' ▼';
+    html += '<tr><td>' + viewEsc(r.label) + (r.satuan ? ' (' + viewEsc(r.satuan) + ')' : '') + '</td>' +
+      '<td class="angka">' + viewAngka(lama, r.desimal) + '</td>' +
+      '<td class="angka"><strong>' + viewAngka(baru, r.desimal) + '</strong></td>' +
+      '<td class="angka"><span class="kpi-delta ' + (naik ? 'naik' : 'turun') + '">' + tanda + viewAngka(d, r.desimal) + panah + '</span></td>' +
+      '<td>' + viewEsc(r.tafsir) + '</td>' +
+      '<td>BPS, 2023–2024</td></tr>';
+  });
+  html += '</tbody></table></div>' +
+    '<p class="subjudul" style="margin-top:10px">Kemiskinan memakai kondisi September; TPT memakai kondisi Agustus; ' +
+    'inflasi memakai angka Desember year-on-year. Selengkapnya di halaman Metodologi.</p></div>';
+  return html;
+}
+
+/* ================= BANDINGKAN PROVINSI ================= */
+function viewBandingkan() {
+  const a = compareCariProvinsi(NUSASTAT_STATE.bandingA) || NUSASTAT_PROVINSI[0];
+  const b = compareCariProvinsi(NUSASTAT_STATE.bandingB) || NUSASTAT_PROVINSI[1];
+  return '<h2>Bandingkan Provinsi</h2><p class="subjudul">Pilih dua provinsi untuk melihat angka-angkanya berdampingan — ' +
+    'penduduk, kemiskinan, IPM, dan PDRB per kapita. Semua angka dari BPS, estimasi 2024.</p>' +
+    '<div class="kartu"><div class="baris-banding">' +
+    '<label class="pilih-banding">Provinsi pertama <select id="banding-a" class="pilih" aria-label="Provinsi pertama">' + compareOpsiHtml(a.nama) + '</select></label>' +
+    '<button id="banding-tukar" class="tombol tombol-sekunder" title="Tukar kedua provinsi">⇄ Tukar</button>' +
+    '<label class="pilih-banding">Provinsi kedua <select id="banding-b" class="pilih" aria-label="Provinsi kedua">' + compareOpsiHtml(b.nama) + '</select></label>' +
+    '</div>' +
+    '<div id="banding-hasil">' + compareHasilHtml(a, b) + '</div>' +
+    '<p><button class="tombol tombol-sekunder" data-banding-unduh>Unduh CSV perbandingan</button> ' +
+    '<a class="tombol tombol-sekunder" href="#/provinsi">Lihat tabel 38 provinsi</a></p>' +
+    viewSumber('BPS — Statistik Indonesia 2025; angka provinsi estimasi 2024, dibulatkan') + '</div>';
+}
+
 /* ================= BERANDA ================= */
 function viewBeranda() {
   const t = NUSASTAT_STATE.tahun;
@@ -116,7 +171,7 @@ function viewBeranda() {
     '<p>Portal Statistik Nusantara menghimpun angka-angka resmi Indonesia — penduduk, ekonomi, ' +
     'ketenagakerjaan, kesejahteraan, pendidikan, dan kesehatan — lengkap dengan sumber dan tahunnya, ' +
     'agar siapa pun bisa memeriksa, membandingkan, dan mengunduhnya.</p>' +
-    '<p class="hero-angka">Data terbaru: ' + t + ' · 38 provinsi · 8 tema statistik · Sumber: BPS</p></section>' +
+    '<p class="hero-angka">Data terbaru: ' + t + ' · 38 provinsi · 10 halaman · Sumber: BPS</p></section>' +
 
     '<div class="kartu"><div class="kepala-kartu"><h2 style="margin:0">Angka utama ' + t + '</h2>' + viewPemilihTahun() + '</div>' +
     '<p class="subjudul">Pilih tahun untuk melihat angka utama pada tahun tersebut. Grafik di bawah mengikuti tahun yang dipilih.</p>' +
@@ -129,11 +184,13 @@ function viewBeranda() {
     viewKartuKpi('Indeks Pembangunan Manusia', viewAngka(ipm, 2), viewDelta('ipm', t, 'poin'), 'BPS, ' + t) +
     '</div></div>' +
 
+    viewPerubahanTahunIni() +
+
     '<div class="grid-dua-lebar"><div class="kartu"><h3>Tren penduduk 2015–2024</h3>' +
-    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.pendudukJuta, { judul: 'Jumlah penduduk Indonesia 2015 sampai 2024', satuan: 'juta jiwa', desimal: 1 }) +
+    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.pendudukJuta, { judul: 'Jumlah penduduk Indonesia 2015 sampai 2024', satuan: 'juta jiwa', desimal: 1, sumber: 'BPS — Proyeksi Penduduk dan Sensus Penduduk 2020' }) +
     viewSumber('BPS — Proyeksi Penduduk dan Sensus Penduduk 2020') +
     '</div><div class="kartu"><h3>Siapa yang bekerja di mana?</h3>' +
-    chartDonat(NUSASTAT_SEKTOR_KERJA_2024.map(function (s) { return { label: s.sektor, nilai: s.pangsa }; }), { judul: 'Sebaran penduduk bekerja menurut lapangan usaha', tengah: 'pekerja' }) +
+    chartDonat(NUSASTAT_SEKTOR_KERJA_2024.map(function (s) { return { label: s.sektor, nilai: s.pangsa }; }), { judul: 'Sebaran penduduk bekerja menurut lapangan usaha', tengah: 'pekerja', sumber: 'BPS — Keadaan Ketenagakerjaan Indonesia, Agustus 2024' }) +
     viewSumber('BPS — Keadaan Ketenagakerjaan Indonesia, Agustus 2024') +
     '</div></div>' +
 
@@ -172,7 +229,7 @@ function viewPenduduk() {
     viewKartuKpi('Usia produktif (15–64 th)', viewAngka((usiaProduktif / totalPiramida) * 100, 1) + ' <span>%</span>', null, 'BPS, estimasi 2024') +
     '</div>' +
     '<div class="kartu"><div class="kepala-kartu"><h3 style="margin:0">Tren penduduk 2015–2024</h3>' + viewPemilihTahun() + '</div>' +
-    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.pendudukJuta, { judul: 'Jumlah penduduk Indonesia 2015 sampai 2024', satuan: 'juta jiwa', desimal: 1 }) +
+    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.pendudukJuta, { judul: 'Jumlah penduduk Indonesia 2015 sampai 2024', satuan: 'juta jiwa', desimal: 1, sumber: 'BPS — Proyeksi Penduduk dan Sensus Penduduk 2020' }) +
     viewSumber('BPS — Proyeksi Penduduk dan Sensus Penduduk 2020') +
     '<div class="kotak-catatan">Penduduk Indonesia bertambah sekitar 3 juta jiwa per tahun. ' +
     'Pada 2024, lebih dari separuh penduduk tinggal di Pulau Jawa — Jawa Barat, Jawa Timur, dan Jawa Tengah ' +
@@ -214,12 +271,12 @@ function viewEkonomi() {
     '<button class="tombol tombol-kecil' + (tipe === 'garis' ? ' aktif' : '') + '" data-tipe-grafik="garis">Garis</button>' +
     '<button class="tombol tombol-kecil' + (tipe === 'batang' ? ' aktif' : '') + '" data-tipe-grafik="batang">Batang</button>' +
     viewPemilihTahun() + '</div></div>' +
-    '<div id="grafik-pdb">' + chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.pertumbuhanPdbPersen, { judul: 'Pertumbuhan PDB Indonesia 2015 sampai 2024', satuan: 'persen', desimal: 2, tipe: tipe }) + '</div>' +
+    '<div id="grafik-pdb">' + chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.pertumbuhanPdbPersen, { judul: 'Pertumbuhan PDB Indonesia 2015 sampai 2024', satuan: 'persen', desimal: 2, tipe: tipe, sumber: 'BPS — PDB Indonesia Triwulanan' }) + '</div>' +
     viewSumber('BPS — PDB Indonesia Triwulanan') +
     '<div class="kotak-catatan">Ekonomi terkontraksi 2,07% pada 2020 saat pandemi, lalu pulih: 3,70% (2021), ' +
     '5,31% (2022), 5,05% (2023), dan 5,03% (2024). Konsumsi rumah tangga dan industri pengolahan menjadi penopang utama.</div></div>' +
     '<div class="grid-dua"><div class="kartu"><h3>Inflasi tahunan 2015–2024</h3>' +
-    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.inflasiPersen, { judul: 'Inflasi tahunan Indonesia 2015 sampai 2024', satuan: 'persen, Desember y-on-y', desimal: 2, warna: '#d98a1f' }) +
+    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.inflasiPersen, { judul: 'Inflasi tahunan Indonesia 2015 sampai 2024', satuan: 'persen, Desember y-on-y', desimal: 2, warna: '#d98a1f', sumber: 'BPS — Berita Resmi Statistik' }) +
     viewSumber('BPS — Berita Resmi Statistik') + '</div>' +
     '<div class="kartu"><h3>Ekspor vs impor 2015–2024</h3>' +
     chartDuaGaris(NUSASTAT_YEARS, NUSASTAT_SERIES.eksporMiliarUsd, NUSASTAT_SERIES.imporMiliarUsd, { judul: 'Ekspor dan impor Indonesia 2015 sampai 2024', labelA: 'Ekspor', labelB: 'Impor' }) +
@@ -243,15 +300,15 @@ function viewKetenagakerjaan() {
     viewKartuKpi('Sektor terbesar', 'Pertanian', null, '28,2% pekerja · BPS, Agustus 2024') +
     '</div>' +
     '<div class="grid-dua"><div class="kartu"><h3>Tingkat pengangguran terbuka 2015–2024</h3>' +
-    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.tptPersen, { judul: 'Tingkat pengangguran terbuka 2015 sampai 2024', satuan: 'persen, Agustus', desimal: 2, warna: '#b3402f' }) +
+    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.tptPersen, { judul: 'Tingkat pengangguran terbuka 2015 sampai 2024', satuan: 'persen, Agustus', desimal: 2, warna: '#b3402f', sumber: 'BPS — Keadaan Ketenagakerjaan Indonesia' }) +
     viewSumber('BPS — Keadaan Ketenagakerjaan Indonesia') +
     '<div class="kotak-catatan">TPT melonjak ke 7,07% pada Agustus 2020 saat pandemi, lalu turun bertahap hingga ' +
     '4,91% pada Agustus 2024 — terendah dalam satu dekade terakhir.</div></div>' +
     '<div class="kartu"><h3>Tingkat partisipasi angkatan kerja 2015–2024</h3>' +
-    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.tpakPersen, { judul: 'Tingkat partisipasi angkatan kerja 2015 sampai 2024', satuan: 'persen, Agustus', desimal: 1, warna: '#2f6fb2' }) +
+    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.tpakPersen, { judul: 'Tingkat partisipasi angkatan kerja 2015 sampai 2024', satuan: 'persen, Agustus', desimal: 1, warna: '#2f6fb2', sumber: 'BPS — Keadaan Ketenagakerjaan Indonesia' }) +
     viewSumber('BPS — Keadaan Ketenagakerjaan Indonesia') + '</div></div>' +
     '<div class="kartu"><h3>Sebaran penduduk bekerja menurut lapangan usaha, Agustus 2024</h3>' +
-    chartDonat(NUSASTAT_SEKTOR_KERJA_2024.map(function (s) { return { label: s.sektor, nilai: s.pangsa }; }), { judul: 'Sebaran penduduk bekerja menurut lapangan usaha', tengah: 'pekerja' }) +
+    chartDonat(NUSASTAT_SEKTOR_KERJA_2024.map(function (s) { return { label: s.sektor, nilai: s.pangsa }; }), { judul: 'Sebaran penduduk bekerja menurut lapangan usaha', tengah: 'pekerja', sumber: 'BPS — Keadaan Ketenagakerjaan Indonesia, Agustus 2024' }) +
     viewSumber('BPS — Keadaan Ketenagakerjaan Indonesia, Agustus 2024') +
     '<p><button class="tombol tombol-sekunder" data-unduh="ketenagakerjaan">Unduh CSV ketenagakerjaan</button></p></div>';
 }
@@ -266,11 +323,11 @@ function viewKesejahteraan() {
 
   let grafik = '';
   if (tab === 'kemiskinan') {
-    grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.kemiskinanPersen, { judul: 'Tingkat kemiskinan 2015 sampai 2024', satuan: 'persen, September', desimal: 2, warna: '#b3402f' });
+    grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.kemiskinanPersen, { judul: 'Tingkat kemiskinan 2015 sampai 2024', satuan: 'persen, September', desimal: 2, warna: '#b3402f', sumber: 'BPS — Profil Kemiskinan di Indonesia' });
   } else if (tab === 'gini') {
-    grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.gini, { judul: 'Rasio gini 2015 sampai 2024', satuan: 'rasio, September', desimal: 3, warna: '#d98a1f' });
+    grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.gini, { judul: 'Rasio gini 2015 sampai 2024', satuan: 'rasio, September', desimal: 3, warna: '#d98a1f', sumber: 'BPS — Profil Kemiskinan di Indonesia' });
   } else {
-    grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.ipm, { judul: 'Indeks Pembangunan Manusia 2015 sampai 2024', satuan: 'skor IPM', desimal: 2, warna: '#0b6e5d' });
+    grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.ipm, { judul: 'Indeks Pembangunan Manusia 2015 sampai 2024', satuan: 'skor IPM', desimal: 2, warna: '#0b6e5d', sumber: 'BPS — Indeks Pembangunan Manusia' });
   }
 
   const termiskin = NUSASTAT_PROVINSI.slice().sort(function (a, b) { return b.kemiskinan - a.kemiskinan; }).slice(0, 5);
@@ -310,13 +367,13 @@ function viewPendidikanKesehatan() {
     viewKartuKpi('Stunting balita 2024', viewAngka(stunting.nilai, 1) + ' <span>%</span>', null, 'Kemenkes — SSGI 2024') +
     '</div>' +
     '<div class="grid-dua"><div class="kartu"><h3>Harapan hidup 2015–2024</h3>' +
-    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.harapanHidupTahun, { judul: 'Angka harapan hidup 2015 sampai 2024', satuan: 'tahun', desimal: 1, warna: '#2f6fb2' }) +
+    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.harapanHidupTahun, { judul: 'Angka harapan hidup 2015 sampai 2024', satuan: 'tahun', desimal: 1, warna: '#2f6fb2', sumber: 'BPS — Indeks Pembangunan Manusia' }) +
     viewSumber('BPS — Indeks Pembangunan Manusia') + '</div>' +
     '<div class="kartu"><h3>Rata-rata lama sekolah 2015–2024</h3>' +
-    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.lamaSekolahTahun, { judul: 'Rata-rata lama sekolah 2015 sampai 2024', satuan: 'tahun', desimal: 2, warna: '#6a4c93' }) +
+    chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.lamaSekolahTahun, { judul: 'Rata-rata lama sekolah 2015 sampai 2024', satuan: 'tahun', desimal: 2, warna: '#6a4c93', sumber: 'BPS — Indeks Pembangunan Manusia' }) +
     viewSumber('BPS — Indeks Pembangunan Manusia') + '</div></div>' +
     '<div class="kartu"><h3>Prevalensi stunting balita</h3>' +
-    chartTren(NUSASTAT_STUNTING.map(function (d) { return d.tahun; }), NUSASTAT_STUNTING.map(function (d) { return d.nilai; }), { judul: 'Prevalensi stunting balita 2019 sampai 2024', satuan: 'persen', desimal: 1, warna: '#b3402f' }) +
+    chartTren(NUSASTAT_STUNTING.map(function (d) { return d.tahun; }), NUSASTAT_STUNTING.map(function (d) { return d.nilai; }), { judul: 'Prevalensi stunting balita 2019 sampai 2024', satuan: 'persen', desimal: 1, warna: '#b3402f', sumber: 'Kemenkes — Survei Status Gizi Indonesia (SSGI)' }) +
     viewSumber('Kemenkes — Survei Status Gizi Indonesia (SSGI)') +
     '<div class="kotak-catatan">Stunting turun dari 27,7% (2019) menjadi 19,8% (2024). ' +
     'Target nasional: di bawah 14% pada 2024 belum tercapai, dan upaya penurunan terus dilanjutkan.</div>' +
@@ -378,6 +435,7 @@ function viewProvinsi() {
     '</div>' +
     '<div class="baris-alat"><input id="cari-provinsi" class="input-cari" type="search" placeholder="Cari provinsi, mis. Jawa…" value="' + viewEsc(NUSASTAT_STATE.cariProvinsi) + '" aria-label="Cari provinsi">' +
     '<span class="hasil-cari" id="hasil-cari">' + daftar.length + ' dari 38 provinsi</span>' +
+    '<a class="tombol tombol-sekunder tombol-kecil" href="#/bandingkan">Bandingkan dua provinsi ⇄</a>' +
     '<button class="tombol tombol-sekunder tombol-kecil" data-unduh="penduduk">Unduh CSV</button></div>' +
     '<div class="tabel-bungkus"><table class="tabel"><thead id="kepala-provinsi">' + provinsiKepalaHtml() + '</thead>' +
     '<tbody id="badan-provinsi">' + provinsiBarisHtml(daftar) + '</tbody></table></div>' +
@@ -386,8 +444,12 @@ function viewProvinsi() {
 
 /* ================= PUBLIKASI ================= */
 function viewPublikasi() {
+  const totalBaris = NUSASTAT_PUBLIKASI.reduce(function (s, p) { return s + p.baris; }, 0);
   return '<h2>Publikasi</h2><p class="subjudul">Rilis statistik terbaru. Setiap tabel bisa diunduh sebagai CSV untuk dipakai ulang.</p>' +
-    '<div class="kartu"><ul class="daftar-rilis">' +
+    '<div class="kartu"><p style="margin-top:0"><strong>' + NUSASTAT_PUBLIKASI.length + ' rilis · ' + totalBaris +
+    ' baris data · 2015–2024 · semua bersumber BPS dan Kemenkes.</strong> ' +
+    'Klik "Unduh CSV" pada rilis mana pun: berkasnya dibangkitkan dari angka yang tampil di situs ini.</p>' +
+    '<ul class="daftar-rilis">' +
     NUSASTAT_PUBLIKASI.map(function (p) {
       return '<li><div><div class="judul-rilis">' + viewEsc(p.judul) + '</div>' +
         '<div class="meta-rilis">' + viewEsc(p.tanggal) + ' · ' + viewEsc(p.sumber) + ' · ' + p.baris + ' baris data</div></div>' +
@@ -411,6 +473,14 @@ function viewMetodologi() {
     '<li>Jumlah penduduk 2020 berasal dari Sensus Penduduk; tahun lain memakai proyeksi penduduk BPS.</li>' +
     '<li>Karena pembulatan, jumlah pangsa sektoral dapat berbeda 0,1 poin dari 100%.</li>' +
     '</ul></div>' +
+    '<div class="kartu"><h3>Daftar publikasi sumber</h3>' +
+    '<p class="subjudul">Setiap angka di situs ini bisa dilacak ke salah satu publikasi berikut.</p>' +
+    '<div class="tabel-bungkus"><table class="tabel"><thead><tr><th>Publikasi</th><th>Penerbit</th><th>Rilis</th><th class="angka">Baris</th></tr></thead><tbody>' +
+    NUSASTAT_PUBLIKASI.map(function (p) {
+      return '<tr><td>' + viewEsc(p.judul) + '</td><td>' + viewEsc(p.sumber) + '</td><td>' + viewEsc(p.tanggal) + '</td><td class="angka">' + p.baris + '</td></tr>';
+    }).join('') +
+    '<tr><td>Survei Status Gizi Indonesia (SSGI): prevalensi stunting balita, 2019–2024</td><td>Kemenkes — SSGI</td><td>20 Nov 2024</td><td class="angka">5</td></tr>' +
+    '</tbody></table></div></div>' +
     '<div class="kartu"><h3>Definisi</h3><dl class="daftar-definisi">' +
     '<dt>TPT — Tingkat Pengangguran Terbuka</dt><dd>Persentase penganggur terhadap angkatan kerja.</dd>' +
     '<dt>TPAK — Tingkat Partisipasi Angkatan Kerja</dt><dd>Persentase penduduk usia kerja yang termasuk angkatan kerja.</dd>' +

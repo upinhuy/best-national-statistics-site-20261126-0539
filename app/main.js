@@ -9,6 +9,7 @@ const NUSASTAT_RUTE = {
   '/kesejahteraan': { judul: 'Kesejahteraan', render: viewKesejahteraan },
   '/pendidikan-kesehatan': { judul: 'Pendidikan & Kesehatan', render: viewPendidikanKesehatan },
   '/provinsi': { judul: 'Provinsi', render: viewProvinsi },
+  '/bandingkan': { judul: 'Bandingkan Provinsi', render: viewBandingkan },
   '/publikasi': { judul: 'Publikasi', render: viewPublikasi },
   '/metodologi': { judul: 'Metodologi', render: viewMetodologi },
 };
@@ -83,11 +84,11 @@ function nusastatPasangKontrol() {
         let grafik = '';
         const tab = NUSASTAT_STATE.tabKesejahteraan;
         if (tab === 'kemiskinan') {
-          grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.kemiskinanPersen, { judul: 'Tingkat kemiskinan 2015 sampai 2024', satuan: 'persen, September', desimal: 2, warna: '#b3402f' });
+          grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.kemiskinanPersen, { judul: 'Tingkat kemiskinan 2015 sampai 2024', satuan: 'persen, September', desimal: 2, warna: '#b3402f', sumber: 'BPS — Profil Kemiskinan di Indonesia' });
         } else if (tab === 'gini') {
-          grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.gini, { judul: 'Rasio gini 2015 sampai 2024', satuan: 'rasio, September', desimal: 3, warna: '#d98a1f' });
+          grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.gini, { judul: 'Rasio gini 2015 sampai 2024', satuan: 'rasio, September', desimal: 3, warna: '#d98a1f', sumber: 'BPS — Profil Kemiskinan di Indonesia' });
         } else {
-          grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.ipm, { judul: 'Indeks Pembangunan Manusia 2015 sampai 2024', satuan: 'skor IPM', desimal: 2, warna: '#0b6e5d' });
+          grafik = chartTren(NUSASTAT_YEARS, NUSASTAT_SERIES.ipm, { judul: 'Indeks Pembangunan Manusia 2015 sampai 2024', satuan: 'skor IPM', desimal: 2, warna: '#0b6e5d', sumber: 'BPS — Indeks Pembangunan Manusia' });
         }
         wadah.innerHTML = grafik;
       }
@@ -122,6 +123,65 @@ function nusastatPasangKontrol() {
       nusastatSegarkanTabelProvinsi();
     });
   });
+
+  /* Banding dua provinsi: pemilih, tukar, dan unduh CSV. */
+  const pilihA = document.getElementById('banding-a');
+  const pilihB = document.getElementById('banding-b');
+  if (pilihA && pilihB) {
+    pilihA.addEventListener('change', function () {
+      NUSASTAT_STATE.bandingA = pilihA.value;
+      nusastatSegarkanBanding();
+    });
+    pilihB.addEventListener('change', function () {
+      NUSASTAT_STATE.bandingB = pilihB.value;
+      nusastatSegarkanBanding();
+    });
+  }
+  const tombolTukar = document.getElementById('banding-tukar');
+  if (tombolTukar) {
+    tombolTukar.addEventListener('click', function () {
+      const sementara = NUSASTAT_STATE.bandingA;
+      NUSASTAT_STATE.bandingA = NUSASTAT_STATE.bandingB;
+      NUSASTAT_STATE.bandingB = sementara;
+      nusastatRender();
+    });
+  }
+  konten.querySelectorAll('[data-banding-unduh]').forEach(function (tombol) {
+    tombol.addEventListener('click', function () {
+      const a = compareCariProvinsi(NUSASTAT_STATE.bandingA);
+      const b = compareCariProvinsi(NUSASTAT_STATE.bandingB);
+      if (!a || !b) return;
+      const baris = compareCsv(a, b);
+      const csv = baris.map(function (r) {
+        return r.map(function (sel) {
+          const s = String(sel).replace(/"/g, '""');
+          return s.indexOf(',') >= 0 || s.indexOf('"') >= 0 ? '"' + s + '"' : s;
+        }).join(',');
+      }).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const tautan = document.createElement('a');
+      tautan.href = url;
+      tautan.download = 'nusastat-banding.csv';
+      document.body.appendChild(tautan);
+      tautan.click();
+      tautan.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+      const labelAsli = tombol.textContent;
+      tombol.textContent = 'Terunduh (' + (baris.length - 1) + ' baris)';
+      setTimeout(function () { tombol.textContent = labelAsli; }, 2500);
+    });
+  });
+}
+
+/* Gambar ulang hanya hasil banding, tanpa menggambar ulang pemilihnya. */
+function nusastatSegarkanBanding() {
+  const wadah = document.getElementById('banding-hasil');
+  if (!wadah) return;
+  const a = compareCariProvinsi(NUSASTAT_STATE.bandingA);
+  const b = compareCariProvinsi(NUSASTAT_STATE.bandingB);
+  if (!a || !b) return;
+  wadah.innerHTML = compareHasilHtml(a, b);
 }
 
 function nusastatSegarkanTabelProvinsi() {

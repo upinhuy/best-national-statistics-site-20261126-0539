@@ -86,8 +86,11 @@ function chartTren(tahun, nilai, opsi) {
       svg += '<text x="' + lx.toFixed(1) + '" y="' + (y(nilai[i]) - 10).toFixed(1) + '" text-anchor="' + jangkar + '" class="chart-nilai">' + chartFormat(nilai[i], o.desimal) + '</text>';
     }
   }
-  if (o.satuan) {
-    svg += '<text x="' + padKiri + '" y="' + (tinggi - 8) + '" class="chart-label">Satuan: ' + chartEsc(o.satuan) + '</text>';
+  if (o.satuan || o.sumber) {
+    let ket = '';
+    if (o.satuan) ket += 'Satuan: ' + chartEsc(o.satuan);
+    if (o.sumber) ket += (ket ? ' · ' : '') + 'Sumber: ' + chartEsc(o.sumber);
+    svg += '<text x="' + padKiri + '" y="' + (tinggi - 8) + '" class="chart-label">' + ket + '</text>';
   }
   svg += '</svg>';
   return svg;
@@ -157,6 +160,9 @@ function chartDonat(item, opsi) {
       chartEsc(d.label) + ' <strong>' + chartFormat(d.nilai, 1) + '%</strong></li>';
   });
   legenda += '</ul>';
+  if (o.sumber) {
+    legenda += '<p class="sumber">Sumber: <strong>' + chartEsc(o.sumber) + '</strong></p>';
+  }
   return '<div class="donat-wrap">' + svg + legenda + '</div>';
 }
 
